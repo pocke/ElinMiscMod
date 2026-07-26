@@ -21,3 +21,27 @@ Then, run the following command to build the project.
 ```console
 dotnet build
 ```
+
+## Exporting CSVs from a depot-downloaded build
+
+By default the source CSVs go into the `db/` of the
+[elin-chara-viewer](https://github.com/pocke/elin-chara-viewer) checkout hardcoded in
+`ExportConfig.cs`, and `versions/` there is updated to name the build. Set
+`ELIN_DEPOT_EXPORT_DIR` to an absolute path to write the CSVs elsewhere and leave
+`versions/` alone.
+
+The game has to inherit the variable, so launch it from the same shell. Do not quote the
+value: `set` keeps the quotes and `Path.Combine` rejects them on .NET Framework.
+
+```console
+set ELIN_DEPOT_EXPORT_DIR=C:\elin-export
+"C:\elin-depot\Elin.exe"
+```
+
+Use a directory with no previous export in it. CSVs land in `<dir>\<version>\` and existing
+files are not removed, so a run that died halfway can otherwise leave stale tables behind.
+
+Which channel a depot build shipped on cannot be read from the build itself, so archiving the
+export needs both `--db` and `--channel`. See "To add a version by hand" in the
+[elin-chara-viewer README](https://github.com/pocke/elin-chara-viewer#readme) for the full
+procedure.

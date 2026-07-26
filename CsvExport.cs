@@ -35,12 +35,10 @@ internal static class CsvExportPatch
 
 internal static class CsvExport
 {
-  private const string BasePath = @"\\wsl.localhost\Ubuntu\home\pocke\ghq\github.com\pocke\elin-chara-viewer\db";
-
   public static void Run(SourceManager sources)
   {
     var version = EClass.core.version.GetText();
-    var dir = Path.Combine(BasePath, version);
+    var dir = Path.Combine(ExportConfig.CsvDir, version);
     Directory.CreateDirectory(dir);
 
     var elementAliasById = BuildElementAliasMap(sources);

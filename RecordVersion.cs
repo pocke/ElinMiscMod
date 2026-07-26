@@ -1,16 +1,21 @@
+using System.IO;
 using Steamworks;
 
 namespace MiscMods;
 
 public static class RecordVersion
 {
-  private const string basePath = "//wsl.localhost/Ubuntu/home/pocke/ghq/github.com/pocke/elin-chara-viewer";
-
   public static void Run()
   {
+    if (ExportConfig.IsDepotExport)
+    {
+      MiscMods.Log("RecordVersion skipped: exporting a depot build");
+      return;
+    }
+
     var versionString = version();
     var branch = isNightly() ? "nightly" : "EA";
-    System.IO.File.WriteAllText($"{basePath}/versions/{branch}", versionString);
+    File.WriteAllText(Path.Combine(ExportConfig.VersionsDir, branch), versionString);
   }
 
   private static string version()
