@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace MiscMods;
@@ -16,6 +16,12 @@ internal static class ContainerLayout
 
   internal static void Record()
   {
+    var store = LoadStore();
+    if (store == null)
+    {
+      return;
+    }
+
     foreach (var layer in EClass.ui.layerFloat.layers)
     {
       foreach (var window in layer.GetComponentsInDirectChildren<Window>())
@@ -42,16 +48,29 @@ internal static class ContainerLayout
       };
     }
 
-    var store = ContainerLayoutStore.Load();
-    store.Set(WorldKey, ResolutionKey, rects);
-    store.Save();
+    try
+    {
+      store.Set(WorldKey, ResolutionKey, rects);
+      store.Save();
+    }
+    catch (Exception e)
+    {
+      Say($"Failed to save container layout: {e.Message}");
+      return;
+    }
 
     Say($"Recorded {rects.Count} container windows for {ResolutionKey}");
   }
 
   internal static void Restore()
   {
-    var rects = ContainerLayoutStore.Load().Get(WorldKey, ResolutionKey);
+    var store = LoadStore();
+    if (store == null)
+    {
+      return;
+    }
+
+    var rects = store.Get(WorldKey, ResolutionKey);
     if (rects == null)
     {
       Say($"No container layout recorded for {ResolutionKey}");
@@ -71,32 +90,64 @@ internal static class ContainerLayout
     }
 
     var count = 0;
-    foreach (var container in Containers().ToList())
+    try
     {
-      var saveData = container.c_windowSaveData;
-      if (saveData == null || !rects.TryGetValue(container.uid.ToString(), out var rect))
+      foreach (var container in Containers())
       {
-        continue;
+        var saveData = container.c_windowSaveData;
+        if (saveData == null || !rects.TryGetValue(container.uid.ToString(), out var rect) || !IsValid(rect))
+        {
+          continue;
+        }
+        saveData.x = rect.x;
+        saveData.y = rect.y;
+        saveData.w = rect.w;
+        saveData.h = rect.h;
+        saveData.anchor = (RectPosition)rect.anchor;
+        count++;
       }
-      saveData.x = rect.x;
-      saveData.y = rect.y;
-      saveData.w = rect.w;
-      saveData.h = rect.h;
-      saveData.anchor = (RectPosition)rect.anchor;
-      count++;
     }
-
-    if (inventoryOpen)
+    finally
     {
-      EClass.ui.ToggleInventory();
+      // ToggleInventory would close again instead of opening when an ally's inventory window is still open.
+      if (inventoryOpen)
+      {
+        EClass.ui.OpenFloatInv();
+      }
     }
 
     Say($"Restored {count} container windows for {ResolutionKey}");
   }
 
+  private static ContainerLayoutStore LoadStore()
+  {
+    try
+    {
+      return ContainerLayoutStore.Load();
+    }
+    catch (Exception e)
+    {
+      Say($"Failed to read ContainerLayout.json: {e.Message}");
+      return null;
+    }
+  }
+
+  private static bool IsValid(ContainerWindowRect rect)
+  {
+    return IsFinite(rect.x) && IsFinite(rect.y)
+      && IsFinite(rect.w) && rect.w > 0
+      && IsFinite(rect.h) && rect.h > 0
+      && Enum.IsDefined(typeof(RectPosition), rect.anchor);
+  }
+
+  private static bool IsFinite(float value)
+  {
+    return !float.IsNaN(value) && !float.IsInfinity(value);
+  }
+
   private static void Say(string message)
   {
-    Msg.Say(message);
+    Msg.SayRaw(message);
     MiscMods.Log(message);
   }
 }
