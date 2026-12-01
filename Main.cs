@@ -33,6 +33,18 @@ internal class MiscMods : BaseUnityPlugin
       return;
     }
 
+    var shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+
+    if (Input.GetKey(KeyCode.LeftAlt) && shift && Input.GetKeyDown(KeyCode.S))
+    {
+      ContainerLayout.Record();
+    }
+
+    if (Input.GetKey(KeyCode.LeftAlt) && shift && Input.GetKeyDown(KeyCode.R))
+    {
+      ContainerLayout.Restore();
+    }
+
     if (Input.GetKey(KeyCode.LeftAlt) && Input.GetKeyDown(KeyCode.M))
     {
       BuildMusium.Build();
