@@ -40,7 +40,7 @@ internal class MiscMods : BaseUnityPlugin
       ContainerLayout.Record();
     }
 
-    if (Input.GetKey(KeyCode.LeftAlt) && shift && Input.GetKeyDown(KeyCode.R))
+    if (Input.GetKey(KeyCode.LeftAlt) && shift && Input.GetKeyDown(KeyCode.L))
     {
       ContainerLayout.Restore();
     }
@@ -50,7 +50,7 @@ internal class MiscMods : BaseUnityPlugin
       BuildMusium.Build();
     }
 
-    if (Input.GetKey(KeyCode.LeftAlt) && Input.GetKeyDown(KeyCode.L))
+    if (Input.GetKey(KeyCode.LeftAlt) && !shift && Input.GetKeyDown(KeyCode.L))
     {
       var i = 0;
       while (true)
