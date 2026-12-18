@@ -9,8 +9,6 @@ using Newtonsoft.Json.Linq;
 
 namespace MiscMods;
 
-// ゲーム本体の公式マップ (Package/_Elona/Map) が既定で配置するキャラを zoneCharas.csv に書き出す。
-// コードで追加されるキャラ (Zone_Aquli の mamani など) やランダム出現は対象外。
 internal static class ZoneCharaExport
 {
   private sealed class MapFile
@@ -42,48 +40,46 @@ internal static class ZoneCharaExport
       {
         continue;
       }
-      foreach (var file in zone.idFile)
+      // Zone.idExport は idFile[fileVariation] を使うが、fileVariation に代入するコードは無く常に 0。
+      var file = zone.idFile.FirstOrDefault();
+      if (string.IsNullOrEmpty(file))
       {
-        if (string.IsNullOrEmpty(file))
+        continue;
+      }
+      foreach (var mapFile in FindMapFiles(mapDir, allFiles, file))
+      {
+        if (!cache.TryGetValue(mapFile.Path, out var charas))
+        {
+          charas = ReadCharas(mapFile.Path, charaIds);
+          cache[mapFile.Path] = charas;
+          if (charas != null)
+          {
+            fileCount++;
+          }
+        }
+        if (charas == null)
         {
           continue;
         }
-        foreach (var mapFile in FindMapFiles(mapDir, allFiles, file))
+        foreach (var (chara, x, z) in charas)
         {
-          if (!cache.TryGetValue(mapFile.Path, out var charas))
+          writer.WriteLine(string.Join(",", new[]
           {
-            charas = ReadCharas(mapFile.Path, charaIds);
-            cache[mapFile.Path] = charas;
-            if (charas != null)
-            {
-              fileCount++;
-            }
-          }
-          if (charas == null)
-          {
-            continue;
-          }
-          foreach (var (chara, x, z) in charas)
-          {
-            writer.WriteLine(string.Join(",", new[]
-            {
-              CsvExport.Escape(zone.id),
-              mapFile.Lv.ToString(),
-              CsvExport.Escape(mapFile.Name),
-              mapFile.Festival ? "1" : "0",
-              CsvExport.Escape(chara),
-              x.ToString(),
-              z.ToString(),
-            }));
-            rowCount++;
-          }
+            CsvExport.Escape(zone.id),
+            mapFile.Lv.ToString(),
+            CsvExport.Escape(mapFile.Name),
+            mapFile.Festival ? "1" : "0",
+            CsvExport.Escape(chara),
+            x.ToString(),
+            z.ToString(),
+          }));
+          rowCount++;
         }
       }
     }
     MiscMods.Log($"zoneCharas: {rowCount} rows from {fileCount} files");
   }
 
-  // 基底の .z を先頭に、残り (フロア違いの .z と festival の .s) を名前の序数順で返す。
   // derphy_whore.z のように別マップの名前が前方一致しても、_F<数字> 形式でなければ拾わない。
   private static IEnumerable<MapFile> FindMapFiles(string mapDir, List<string> allFiles, string file)
   {
