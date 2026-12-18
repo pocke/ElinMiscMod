@@ -52,6 +52,14 @@ internal static class CsvExport
         count++;
       }
     }
+    try
+    {
+      ZoneCharaExport.Run(sources, dir);
+    }
+    catch (Exception e)
+    {
+      MiscMods.Log("zoneCharas export failed: " + e);
+    }
     MiscMods.Log($"CSV export finished: {count} files");
   }
 
@@ -353,7 +361,7 @@ internal static class CsvExport
     return value.ToString();
   }
 
-  private static string Escape(string s)
+  internal static string Escape(string s)
   {
     if (string.IsNullOrEmpty(s))
     {
