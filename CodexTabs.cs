@@ -15,6 +15,7 @@ public class CodexTabs : MonoBehaviour
     FigureAvailable,
   }
 
+  private const float TopMargin = 18f;
   private const float Height = 32f;
   private const float Spacing = 4f;
   private static readonly Color SelectedColor = new(0.95f, 0.6f, 0.2f, 0.45f);
@@ -37,6 +38,7 @@ public class CodexTabs : MonoBehaviour
   public void Build(ContentCodex codex)
   {
     var scroll = (RectTransform)codex.list.dsv.transform;
+    var top = scroll.offsetMax.y - TopMargin;
 
     var bar = new GameObject("CodexTabs", typeof(RectTransform));
     var rect = (RectTransform)bar.transform;
@@ -44,10 +46,10 @@ public class CodexTabs : MonoBehaviour
     rect.anchorMin = new Vector2(0f, 1f);
     rect.anchorMax = new Vector2(1f, 1f);
     rect.pivot = new Vector2(0.5f, 1f);
-    rect.offsetMin = new Vector2(scroll.offsetMin.x, scroll.offsetMax.y - Height);
-    rect.offsetMax = new Vector2(scroll.offsetMax.x, scroll.offsetMax.y);
+    rect.offsetMin = new Vector2(scroll.offsetMin.x, top - Height);
+    rect.offsetMax = new Vector2(scroll.offsetMax.x, top);
     bar.AddComponent<LayoutElement>().ignoreLayout = true;
-    scroll.offsetMax = new Vector2(scroll.offsetMax.x, scroll.offsetMax.y - Height - Spacing);
+    scroll.offsetMax = new Vector2(scroll.offsetMax.x, top - Height - Spacing);
 
     var layout = bar.AddComponent<HorizontalLayoutGroup>();
     layout.childControlWidth = true;
