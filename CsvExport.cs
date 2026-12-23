@@ -35,6 +35,19 @@ internal static class CsvExportPatch
 
 internal static class CsvExport
 {
+  // thingV / foods の行はゲーム側の SourceThingV.OnAfterImportData で things.rows に統合され、
+  // 元のテーブルは空になる。次の field は統合時にだけセットされ、SourceThing.CreateRow() には現れない。
+  private static readonly Dictionary<string, string[]> ExtraFieldNames = new()
+  {
+    [nameof(SourceManager.things)] = new[]
+    {
+      nameof(SourceThing.Row._origin),
+      nameof(SourceThing.Row.vals),
+      nameof(SourceThing.Row.name2),
+      nameof(SourceThing.Row.name2_JP),
+    },
+  };
+
   public static void Run(SourceManager sources)
   {
     var version = EClass.core.version.GetText();
@@ -122,6 +135,7 @@ internal static class CsvExport
     {
       return false;
     }
+    AppendExtraColumns(columns, fieldName, rowType);
     var elementArrayFields = DetectCoreCallFields(createRow, nameof(Core.ParseElements));
     var elementIdFields = DetectCoreCallFields(createRow, nameof(Core.GetElement));
 
@@ -133,6 +147,28 @@ internal static class CsvExport
       writer.WriteLine(string.Join(",", columns.Select(c => Escape(FormatCell(c.Field, row, elementArrayFields, elementIdFields, elementAliasById)))));
     }
     return true;
+  }
+
+  private static void AppendExtraColumns(List<(int Column, FieldInfo Field)> columns, string fieldName, Type rowType)
+  {
+    if (!ExtraFieldNames.TryGetValue(fieldName, out var names))
+    {
+      return;
+    }
+    foreach (var name in names)
+    {
+      if (columns.Any(c => c.Field?.Name == name))
+      {
+        continue;
+      }
+      var field = AccessTools.Field(rowType, name);
+      if (field == null)
+      {
+        MiscMods.Log($"CSV export: {fieldName} has no field {name}");
+        continue;
+      }
+      columns.Add((columns.Count, field));
+    }
   }
 
   private static string FormatCell(FieldInfo field, object row, HashSet<string> elementArrayFields, HashSet<string> elementIdFields, Dictionary<int, string> elementAliasById)
