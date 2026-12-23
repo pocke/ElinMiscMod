@@ -18,7 +18,8 @@ public class CodexTabs : MonoBehaviour
   private const float TopMargin = 18f;
   private const float Height = 32f;
   private const float Spacing = 4f;
-  private static readonly Color SelectedColor = new(0.95f, 0.6f, 0.2f, 0.45f);
+  private static readonly Color SelectedColor = new(0.95f, 0.6f, 0.2f, 0.3f);
+  private static readonly Vector2 FrameInset = new(6f, 5f);
 
   public Mode Current { get; private set; } = Mode.Owned;
 
@@ -93,8 +94,8 @@ public class CodexTabs : MonoBehaviour
     rect.SetAsFirstSibling();
     rect.anchorMin = Vector2.zero;
     rect.anchorMax = Vector2.one;
-    rect.offsetMin = Vector2.zero;
-    rect.offsetMax = Vector2.zero;
+    rect.offsetMin = FrameInset;
+    rect.offsetMax = -FrameInset;
     background.AddComponent<LayoutElement>().ignoreLayout = true;
 
     var image = background.AddComponent<Image>();
