@@ -17,6 +17,7 @@ public class CodexTabs : MonoBehaviour
 
   private const float Height = 32f;
   private const float Spacing = 4f;
+  private static readonly Color SelectedColor = new(0.95f, 0.6f, 0.2f, 0.45f);
 
   public Mode Current { get; private set; } = Mode.Owned;
 
@@ -64,6 +65,7 @@ public class CodexTabs : MonoBehaviour
       // The clone keeps the persistent listener of the prefab, which RemoveAllListeners does not remove.
       button.onClick = new Button.ButtonClickedEvent();
       button.mainText.SetText(label);
+      button.imageCheck = AddSelectedBackground(button);
       var element = button.GetOrCreate<LayoutElement>();
       element.minWidth = 0f;
       element.preferredWidth = 0f;
@@ -78,6 +80,26 @@ public class CodexTabs : MonoBehaviour
       Current = (Mode)index;
       codex.RefreshList();
     });
+  }
+
+  // The sprite of buttonTake is a frame that is transparent inside, so the tint UISelectableGroup puts on it is hardly visible.
+  private static Image AddSelectedBackground(UIButton button)
+  {
+    var background = new GameObject("Selected", typeof(RectTransform));
+    var rect = (RectTransform)background.transform;
+    rect.SetParent(button.transform, worldPositionStays: false);
+    rect.SetAsFirstSibling();
+    rect.anchorMin = Vector2.zero;
+    rect.anchorMax = Vector2.one;
+    rect.offsetMin = Vector2.zero;
+    rect.offsetMax = Vector2.zero;
+    background.AddComponent<LayoutElement>().ignoreLayout = true;
+
+    var image = background.AddComponent<Image>();
+    image.color = SelectedColor;
+    image.raycastTarget = false;
+    background.SetActive(false);
+    return image;
   }
 
   private static string[] Labels()
