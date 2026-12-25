@@ -22,6 +22,16 @@ Then, run the following command to build the project.
 dotnet build
 ```
 
+## Layout of the exported CSVs
+
+- `<version>/*.csv`: dumps of the `SourceManager` tables, one file per non-empty table.
+- `<version>/extra/*.csv`: tables this mod builds itself, such as `zoneCharas.csv` and
+  `zoneThings.csv`, which are read from the map files.
+
+Call a new exporter that is not a table dump from `CsvExport.ExportExtras` and write to the
+directory it passes. Everything in `extra/` has to be written before `CSV export finished` is
+logged, because the export script of elin-chara-viewer stops the game at that line.
+
 ## Exporting CSVs from a depot-downloaded build
 
 By default the source CSVs go into the `db/` of the
