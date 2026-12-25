@@ -67,11 +67,11 @@ internal static class CsvExport
     }
     try
     {
-      ZoneCharaExport.Run(sources, dir);
+      ZoneCardExport.Run(sources, dir);
     }
     catch (Exception e)
     {
-      MiscMods.Log("zoneCharas export failed: " + e);
+      MiscMods.Log("zone card export failed: " + e);
     }
     MiscMods.Log($"CSV export finished: {count} files");
   }
