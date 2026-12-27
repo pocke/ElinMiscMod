@@ -65,15 +65,21 @@ internal static class CsvExport
         count++;
       }
     }
+    ExportExtras(sources, Path.Combine(dir, "extra"));
+    MiscMods.Log($"CSV export finished: {count} files");
+  }
+
+  private static void ExportExtras(SourceManager sources, string extraDir)
+  {
     try
     {
-      ZoneCharaExport.Run(sources, dir);
+      Directory.CreateDirectory(extraDir);
+      ZoneCardExport.Run(sources, extraDir);
     }
     catch (Exception e)
     {
-      MiscMods.Log("zoneCharas export failed: " + e);
+      MiscMods.Log("extra export failed: " + e);
     }
-    MiscMods.Log($"CSV export finished: {count} files");
   }
 
   // ParseElements / GetElement は alias→id 方向の変換しかゲーム本体に無く、
