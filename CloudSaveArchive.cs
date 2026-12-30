@@ -28,8 +28,8 @@ internal static class CloudSaveArchive
     internal bool Deflated;
   }
 
-  // Such a folder comes from a two-file backup or from Steam Cloud. The original PrepareSteamCloud
-  // deletes its cloud.zip before zipping the rest, so it must not run on the folder.
+  // The original PrepareSteamCloud deletes cloud.zip before zipping the rest, so it must not run on
+  // a folder without game.txt.
   internal static bool ZipIsTheOnlyCopy(string folder) =>
     !File.Exists(Path.Combine(folder, "game.txt")) && File.Exists(Path.Combine(folder, CloudSaveFolder.ZipName));
 

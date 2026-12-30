@@ -149,6 +149,7 @@ internal static class CloudLoadArchive
         var folder = File.ReadAllText(origin);
         if (Directory.Exists(folder))
         {
+          onError?.Invoke(new IOException($"{old} is kept because {folder} already exists"));
           continue;
         }
         Directory.Move(old, folder);
@@ -277,6 +278,12 @@ internal static class CloudLoadArchive
         Directory.CreateDirectory(entry.IsDirectory ? path : Path.GetDirectoryName(path));
       }
       ExtractInParallel(bytes, files, fresh);
+      var expected = ReadCrcs(bytes);
+      var wrong = expected == null ? null : files.FirstOrDefault(f => f.Crc != expected[f.Index]);
+      if (wrong != null)
+      {
+        throw new InvalidDataException("The CRC of an entry does not match: " + wrong.Path);
+      }
       crcs = files.ToDictionary(e => e.Path, e => e.Crc, StringComparer.OrdinalIgnoreCase);
 
       var zip = Path.Combine(root, CloudSaveFolder.ZipName);
@@ -331,6 +338,8 @@ internal static class CloudLoadArchive
     {
       using var zip = new ZipArchive(new MemoryStream(bytes, writable: false));
       var crcs = ReadCrcs(bytes);
+      // The original method deletes the folder before it fails on an entry rejected here.
+      ReadEntries(bytes);
       for (var i = 0; i < zip.Entries.Count; i++)
       {
         var content = new MemoryStream();
@@ -438,7 +447,6 @@ internal static class CloudLoadArchive
     });
   }
 
-  // Returns the CRC-32 of the content.
   private static uint ExtractTo(ZipArchiveEntry entry, string path, long length, DateTime modified)
   {
     var content = new MemoryStream();

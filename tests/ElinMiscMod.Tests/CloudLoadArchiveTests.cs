@@ -119,25 +119,6 @@ public class CloudLoadArchiveTests : IDisposable
       File.GetLastWriteTimeUtc(save.PathOf("game.txt")));
   }
 
-  [Theory]
-  [InlineData("../outside")]
-  [InlineData("a/../../outside")]
-  [InlineData("..\\outside")]
-  [InlineData("/outside")]
-  [InlineData("C:/outside")]
-  public void RejectsAnEntryOutsideTheFolder(string name)
-  {
-    save.Populate();
-    ReplaceZip(zip => Add(zip, name, "evil"));
-    var want = TempSave.Snapshot(save.Folder);
-
-    Assert.ThrowsAny<InvalidDataException>(() => Load());
-
-    Assert.Equal(want, TempSave.Snapshot(save.Folder));
-    Assert.Empty(Directory.GetFiles(save.Root, "outside", SearchOption.AllDirectories));
-    Assert.True(WorkIsEmpty());
-  }
-
   [Fact]
   public void KeepsTheFolderWhenItCannotBeMovedAway()
   {
@@ -464,23 +445,6 @@ public class CloudLoadArchiveTests : IDisposable
     AssertKeptFolder();
   }
 
-  // The extraction fails here for another reason: only the CRC tells that the zip is broken.
-  [Fact]
-  public void KeepsTheFolderWhenACrcOfTheZipIsWrong()
-  {
-    save.Populate();
-    save.Save();
-    var bytes = File.ReadAllBytes(save.Zip);
-    var directory = BitConverter.ToInt32(bytes, bytes.Length - 6);
-    bytes[directory + 16] ^= 0xFF;
-    File.WriteAllBytes(save.Zip, bytes);
-
-    using (new FileStream(save.PathOf("1/map"), FileMode.Open, FileAccess.Read, FileShare.Read))
-    {
-      AssertKeptFolder();
-    }
-  }
-
   [Fact]
   public void FailsForABrokenZipWhenTheFolderHasNoGameTxt()
   {
@@ -493,5 +457,62 @@ public class CloudLoadArchiveTests : IDisposable
     Assert.ThrowsAny<Exception>(() => Load());
 
     Assert.Equal(zip, File.ReadAllBytes(save.Zip));
+  }
+
+  // The data inflates without an error, so only the CRC tells that the zip is broken.
+  [Fact]
+  public void KeepsTheFolderWhenACrcOfTheZipIsWrong()
+  {
+    save.Populate();
+    save.Save();
+    var bytes = File.ReadAllBytes(save.Zip);
+    var directory = BitConverter.ToInt32(bytes, bytes.Length - 6);
+    bytes[directory + 16] ^= 0xFF;
+    File.WriteAllBytes(save.Zip, bytes);
+
+    AssertKeptFolder();
+  }
+
+  // The original method deletes the folder before it fails on such an entry.
+  [Theory]
+  [InlineData("../outside")]
+  [InlineData("a/../../outside")]
+  [InlineData("..\\outside")]
+  [InlineData("/outside")]
+  [InlineData("C:/outside")]
+  public void KeepsTheFolderWhenTheZipHasAnEntryOutsideIt(string name)
+  {
+    save.Populate();
+    ReplaceZip(zip => Add(zip, name, "evil"));
+
+    AssertKeptFolder();
+
+    Assert.Empty(Directory.GetFiles(save.Root, "outside", SearchOption.AllDirectories));
+  }
+
+  [Fact]
+  public void KeepsTheFolderWhenTheZipHasAnEntryTwice()
+  {
+    save.Populate();
+    ReplaceZip(zip =>
+    {
+      Add(zip, "game.txt", "one");
+      Add(zip, "game.txt", "two");
+    });
+
+    AssertKeptFolder();
+  }
+
+  [Fact]
+  public void ReportsAMovedFolderWhichIsNotPutBack()
+  {
+    save.Populate();
+    LeaveAnInterruptedSwap("interrupted");
+    Directory.CreateDirectory(save.Folder);
+    var errors = new List<Exception>();
+
+    CloudLoadArchive.Recover(save.Work, errors.Add);
+
+    Assert.Contains(Old, Assert.Single(errors).Message);
   }
 }

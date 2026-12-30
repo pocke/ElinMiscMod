@@ -212,4 +212,17 @@ public class CloudSaveArchiveTests : IDisposable
     }
     return result;
   }
+
+  // The original method deletes cloud.zip before zipping, and Windows ignores the case of the name.
+  [Fact]
+  public void LeavesOutTheZipAtTheRootWhateverItsCase()
+  {
+    save.Populate();
+    save.Write("Cloud.zip", "the zip of the previous save");
+
+    save.Save();
+
+    using var zip = ZipFile.OpenRead(save.Zip);
+    Assert.DoesNotContain(zip.Entries, e => e.FullName.Equals("cloud.zip", StringComparison.OrdinalIgnoreCase));
+  }
 }

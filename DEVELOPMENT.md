@@ -32,6 +32,18 @@ The tests link the source files they cover instead of referencing `ElinMiscMod.c
 building that project writes the DLL into the game folder. Add a new source file under test to the
 `Compile` items of the test project.
 
+## Files of the cloud save speedup
+
+- `CloudSaveRecords/`, next to the DLL: what was in each cloud world when it was last saved or
+  extracted.
+- `MiscModsCloudLoad/`, in the data folder of the game: work files of a load. A load cut short can
+  leave the previous folder of a world there, which the next start of the game puts back.
+
+A backup of a cloud world holds only `cloud.zip` and `index.txt`, and the game extracts it without
+this mod. Switching such a world to the local save and uninstalling the mod before switching it back
+leaves the cloud backups taken with the mod without their data, because the original conversion
+deletes `cloud.zip` before zipping.
+
 ## Layout of the exported CSVs
 
 - `<version>/*.csv`: dumps of the `SourceManager` tables, one file per non-empty table.

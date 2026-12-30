@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 
@@ -39,7 +40,7 @@ internal class CloudSaveFolder
           EmptyDirectories.Add(path);
         }
       }
-      else if (path != ZipName)
+      else if (!path.Equals(ZipName, StringComparison.OrdinalIgnoreCase))
       {
         var file = (FileInfo)info;
         Files.Add(new CloudSaveFile { Path = path, Size = file.Length, Time = file.LastWriteTimeUtc.Ticks });
