@@ -1,2 +1,4 @@
 /obj
 /Directory.Build.props
+/tests/**/bin
+/tests/**/obj

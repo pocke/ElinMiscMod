@@ -22,6 +22,16 @@ Then, run the following command to build the project.
 dotnet build
 ```
 
+## Test
+
+```console
+dotnet test tests/ElinMiscMod.Tests
+```
+
+The tests link the source files they cover instead of referencing `ElinMiscMod.csproj`, because
+building that project writes the DLL into the game folder. Add a new source file under test to the
+`Compile` items of the test project.
+
 ## Layout of the exported CSVs
 
 - `<version>/*.csv`: dumps of the `SourceManager` tables, one file per non-empty table.
