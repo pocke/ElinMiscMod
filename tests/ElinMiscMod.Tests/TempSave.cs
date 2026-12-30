@@ -11,6 +11,7 @@ internal sealed class TempSave : IDisposable
   internal string Root { get; } = Path.Combine(Path.GetTempPath(), "ElinMiscModTests", Guid.NewGuid().ToString("N"));
   internal string Folder => Path.Combine(Root, "Cloud Save", "world_1");
   internal string TmpZip => Path.Combine(Root, "Cloud Save", "cloud.zip");
+  internal string Work => Path.Combine(Root, "CloudLoad");
   internal string Zip => Path.Combine(Folder, "cloud.zip");
   internal CloudSaveRecordStore Records { get; }
 

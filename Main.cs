@@ -23,6 +23,8 @@ internal class MiscMods : BaseUnityPlugin
     var harmony = new Harmony(ModInfo.Guid);
     harmony.PatchAll();
 
+    CloudLoadWork.Recover();
+
     RecordVersion.Run();
   }
 

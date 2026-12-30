@@ -6,7 +6,9 @@
 
   <ItemGroup>
     <!-- Linked instead of referenced: building ElinMiscMod.csproj writes the DLL into the game folder. -->
+    <Compile Include="..\..\CloudLoadArchive.cs" />
     <Compile Include="..\..\CloudSaveArchive.cs" />
+    <Compile Include="..\..\Crc32.cs" />
     <Compile Include="..\..\CloudSaveFolder.cs" />
     <Compile Include="..\..\CloudSaveRecord.cs" />
   </ItemGroup>

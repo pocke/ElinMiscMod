@@ -85,6 +85,7 @@ public class CloudSaveArchiveTests : IDisposable
     Assert.Equal(new FileInfo(save.Zip).Length, record.ZipSize);
     Assert.Equal(File.GetLastWriteTimeUtc(save.Zip).Ticks, record.ZipTime);
     Assert.Equal(CloudSaveRecord.Sha256(File.ReadAllBytes(save.Zip)), record.ZipSha256);
+    Assert.Equal(Crcs(save.Zip)["game.txt"], record.Files.Single(f => f.Path == "game.txt").Crc);
     Assert.Equal(
       new[] { "1/empty", "1/map", "2/cloud.zip", "game.txt", "index.txt", "日本語のフォルダ/ファイル.txt" },
       record.Files.Select(f => f.Path).OrderBy(n => n, StringComparer.Ordinal));

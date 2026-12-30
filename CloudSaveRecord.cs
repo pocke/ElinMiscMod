@@ -10,7 +10,7 @@ namespace MiscMods;
 // What the save folder and its cloud.zip looked like when the two had the same content.
 internal class CloudSaveRecord
 {
-  internal const int CurrentVersion = 1;
+  internal const int CurrentVersion = 2;
 
   public int Version = CurrentVersion;
   public long ZipSize;
@@ -31,6 +31,7 @@ internal class CloudSaveFile
   public string Path;
   public long Size;
   public long Time;
+  public uint Crc;
 }
 
 internal class CloudSaveRecordStore
