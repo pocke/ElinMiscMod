@@ -355,8 +355,9 @@ internal static class CloudLoadArchive
       }
       return false;
     }
-    // The Mono runtime of the game reports damaged deflate data with an IOException.
-    catch (Exception e) when (e is InvalidDataException || e is IOException)
+    // The Mono runtime of the game reports damaged deflate data with an IOException, and .NET
+    // Framework reports some damaged entry names with an ArgumentException.
+    catch (Exception e) when (e is InvalidDataException || e is IOException || e is ArgumentException)
     {
       return true;
     }
@@ -398,21 +399,24 @@ internal static class CloudLoadArchive
     using var zip = new ZipArchive(new MemoryStream(bytes, writable: false));
     var entries = new List<Entry>();
     var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    var invalid = Path.GetInvalidFileNameChars();
     for (var i = 0; i < zip.Entries.Count; i++)
     {
       var source = zip.Entries[i];
       var name = source.FullName.Replace('\\', '/');
       var isDirectory = name.EndsWith("/");
       var path = isDirectory ? name.Substring(0, name.Length - 1) : name;
-      if (path.Contains(":") || path.Split('/').Any(part => part == "" || part == "." || part == ".."))
+      var parts = path.Split('/');
+      if (path.Contains(":")
+        || parts.Any(part => part == "" || part == "." || part == ".." || part.IndexOfAny(invalid) >= 0))
       {
-        throw new InvalidDataException("The zip has an entry outside the folder: " + source.FullName);
+        throw new InvalidDataException("The zip has an entry name which cannot be extracted: " + source.FullName);
       }
       if (path.Equals(CloudSaveFolder.ZipName, StringComparison.OrdinalIgnoreCase))
       {
         continue;
       }
-      if (!seen.Add(name))
+      if (!seen.Add(path))
       {
         throw new InvalidDataException("The zip has an entry twice: " + source.FullName);
       }

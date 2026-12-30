@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
+using System.Text;
 using System.Linq;
 using Xunit;
 
@@ -514,5 +515,40 @@ public class CloudLoadArchiveTests : IDisposable
     CloudLoadArchive.Recover(save.Work, errors.Add);
 
     Assert.Contains(Old, Assert.Single(errors).Message);
+  }
+
+  // ZipArchive does not create such a name, so it is written over a placeholder.
+  [Theory]
+  [InlineData('<')]
+  [InlineData('*')]
+  [InlineData('\u0001')]
+  public void KeepsTheFolderWhenTheZipHasAnEntryNameWindowsDoesNotAllow(char c)
+  {
+    save.Populate();
+    ReplaceZip(zip => Add(zip, "badQname", "content"));
+    var bytes = File.ReadAllBytes(save.Zip);
+    for (var i = 0; i < bytes.Length - 8; i++)
+    {
+      if (Encoding.ASCII.GetString(bytes, i, 8) == "badQname")
+      {
+        bytes[i + 3] = (byte)c;
+      }
+    }
+    File.WriteAllBytes(save.Zip, bytes);
+
+    AssertKeptFolder();
+  }
+
+  [Fact]
+  public void KeepsTheFolderWhenTheZipHasAFileAndADirectoryOfTheSameName()
+  {
+    save.Populate();
+    ReplaceZip(zip =>
+    {
+      Add(zip, "entry", "content");
+      zip.CreateEntry("entry/");
+    });
+
+    AssertKeptFolder();
   }
 }
